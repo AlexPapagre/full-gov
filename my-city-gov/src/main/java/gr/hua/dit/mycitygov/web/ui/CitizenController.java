@@ -21,8 +21,8 @@ import gr.hua.dit.mycitygov.core.model.Appointment;
 import gr.hua.dit.mycitygov.core.model.Request;
 import gr.hua.dit.mycitygov.core.model.RequestStatus;
 import gr.hua.dit.mycitygov.core.service.CitizenService;
-import gr.hua.dit.mycitygov.core.service.MinioService;
 import gr.hua.dit.mycitygov.core.service.PersonSessionService;
+import gr.hua.dit.mycitygov.core.service.StorageService;
 import gr.hua.dit.mycitygov.core.service.model.Person;
 import gr.hua.dit.mycitygov.core.service.model.PersonType;
 import lombok.RequiredArgsConstructor;
@@ -35,7 +35,7 @@ public class CitizenController {
 
     private final PersonSessionService personSessionService;
     private final CitizenService citizenService;
-    private final MinioService minioService;
+    private final StorageService storageService;
 
     @ModelAttribute
     public void checkLogin(Model model) {
@@ -82,7 +82,7 @@ public class CitizenController {
             String fileName = "request-" + person.getAfm() + "-" + System.currentTimeMillis() + "-"
                     + file.getOriginalFilename();
             try {
-                minioService.uploadFile(fileName, file);
+                storageService.uploadFile(fileName, file);
                 request.setFileName(fileName);
             } catch (Exception e) {
                 redirectAttributes.addFlashAttribute("error", e.getMessage());

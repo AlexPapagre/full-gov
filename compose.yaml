@@ -18,6 +18,25 @@ services:
       timeout: 5s
       retries: 10
 
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.53
+    container_name: seaweedfs
+    restart: unless-stopped
+    command: ["mini", "-dir=/data"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?S3_ACCESS_KEY must be set}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?S3_SECRET_KEY must be set}
+      S3_BUCKET: mycitygov
+    ports:
+      - "8333:8333"
+    volumes:
+      - seaweedfs_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 8333"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   mycitygov:
     build: ./my-city-gov
     container_name: my-city-gov
@@ -28,10 +47,16 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/mycitygov
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      S3_ENDPOINT: http://seaweedfs:8333
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      S3_BUCKET: mycitygov
       NOCGOV_BASE_URL: http://nocgov:8080/api/v1/person
       NOCSMS_BASE_URL: http://nocsms:8080/api/v1/sms
     depends_on:
       postgres:
+        condition: service_healthy
+      seaweedfs:
         condition: service_healthy
 
   nocgov:
@@ -57,3 +82,4 @@ services:
 
 volumes:
   postgres_data:
+  seaweedfs_data:

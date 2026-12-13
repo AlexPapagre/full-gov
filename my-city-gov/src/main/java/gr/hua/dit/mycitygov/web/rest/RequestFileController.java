@@ -14,19 +14,19 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-import gr.hua.dit.mycitygov.core.service.MinioService;
+import gr.hua.dit.mycitygov.core.service.StorageService;
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/requests")
 @RequiredArgsConstructor
 public class RequestFileController {
-    private final MinioService minioService;
+    private final StorageService storageService;
 
     @GetMapping("/file/{fileName}")
     public ResponseEntity<Resource> getFile(@PathVariable String fileName) {
         try {
-            InputStream fileStream = minioService.getFile(fileName);
+            InputStream fileStream = storageService.getFile(fileName);
             InputStreamResource resource = new InputStreamResource(fileStream);
 
             return ResponseEntity.ok()

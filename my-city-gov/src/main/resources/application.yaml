@@ -4,8 +4,8 @@ spring:
 
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/mycitygov}
-    username: ${SPRING_DATASOURCE_USERNAME:postgres}
-    password: ${SPRING_DATASOURCE_PASSWORD:admin}
+    username: ${SPRING_DATASOURCE_USERNAME:user}
+    password: ${SPRING_DATASOURCE_PASSWORD:password}
 
   jpa:
     hibernate:
@@ -34,11 +34,11 @@ springdoc:
     path: /swagger-ui.html
     enabled: true
 
-minio:
-  url: http://localhost:9000
-  access-key: minioadmin
-  secret-key: minioadmin
-  bucket: request-files
+s3:
+  endpoint: ${S3_ENDPOINT:http://localhost:8333}
+  access-key: ${S3_ACCESS_KEY:user}
+  secret-key: ${S3_SECRET_KEY:password}
+  bucket: ${S3_BUCKET:mycitygov}
 
 jwt:
   secret: "${JWT_SECRET:PfgUTsmk6KRec9PefUUtu9AMXKJRoub1geat2KKW1FY=}"
