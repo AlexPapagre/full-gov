@@ -3,14 +3,13 @@ spring:
     name: my-city-gov
 
   datasource:
-    url: jdbc:h2:file:./LOCAL_DATA/h2/app;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
-    username: sa
-    password: changeme
-    driver-class-name: org.h2.Driver
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/mycitygov}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:admin}
 
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: update
     open-in-view: false
 
   web:
@@ -48,7 +47,7 @@ jwt:
   ttl-minutes: 60
 
 nocgov:
-  base-url: http://localhost:8081/api/v1/person
+  base-url: ${NOCGOV_BASE_URL:http://localhost:8082/api/v1/person}
 
 nocsms:
-  base-url: http://localhost:8082/api/v1/sms
+  base-url: ${NOCSMS_BASE_URL:http://localhost:8083/api/v1/sms}

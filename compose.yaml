@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:?DB_USER must be set}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
+      POSTGRES_DB: mycitygov
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d mycitygov"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mycitygov:
+    build: ./my-city-gov
+    container_name: my-city-gov
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/mycitygov
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      NOCGOV_BASE_URL: http://nocgov:8080/api/v1/person
+      NOCSMS_BASE_URL: http://nocsms:8080/api/v1/sms
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  nocgov:
+    build: ./noc-gov
+    container_name: noc-gov
+    restart: unless-stopped
+    ports:
+      - "8082:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/nocgov
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  nocsms:
+    build: ./noc-sms
+    container_name: noc-sms
+    restart: unless-stopped
+    ports:
+      - "8083:8080"
+
+volumes:
+  postgres_data:
